@@ -3,3 +3,4 @@ sbatch_files
 fastqc_results/*.zip
 multiqc_results/multiqc_data
 old
+assembly

@@ -49,7 +49,7 @@ The overall genome assembly workflow includes:
 
 Analysis scripts are maintained in the `scripts/` directory. Raw sequencing data and large analysis outputs are stored on NIH Biowulf and are not tracked with Git.
 
-```text 
+```text
 Gambelia_wislizenii/
 ├── README.md
 ├── .gitignore
@@ -57,13 +57,17 @@ Gambelia_wislizenii/
 │   ├── download_read_data.sh
 │   ├── fastqc.sh
 │   ├── seqkit_stats.sh
-│   └── jellyfish.sh
+│   ├── jellyfish.sh
+│   ├── hifiasm_assembly.sh
+│   └── assembly_stats.sh
 ├── raw_reads/
 ├── fastqc_results/
 ├── multiqc_results/
+├── seqkit_results/
 ├── jellyfish_results/
-├── sbatch_files/
-└── seqkit_results/
+├── assembly/
+│   └── assembly_stats/
+└── sbatch_files/
 ```
 
 ---
@@ -152,6 +156,7 @@ conda activate hifi_env
 | `compleasm` | Genome assembly completeness assessment |
 | `ncbi-datasets-cli` | Access NCBI Datasets from the command line |
 | `snakemake` | Workflow management and automation for reproducible bioinformatics pipelines |
+| `bbmap` | Sequence analysis toolkit; provides stats.sh for assembly statistics |
 
 Jellyfish is run using the Biowulf module rather than the Conda environment:
 
@@ -301,7 +306,7 @@ SRR29647189_R2.fastq.gz
 SRR29647190.fastq.gz
 ```
 
-The four `SRR29647188` and `SRR29647189` files contain paired-end Dovetail Omni-C reads, while `SRR29647190` contains PacBio HiFi reads.
+The four `SRR29647188` and `SRR29647189` files contain paired-end Dovetail Omni-C reads, while `SRR29647190` contains PacBio HiFi reads. The combined Omni-C runs will be used for downstream analysis, but QC was performed on the separate run files to ensure that the data looked good before moving forward. 
 
 ### FastQC
 
@@ -468,3 +473,187 @@ Therefore, the PacBio HiFi dataset provides approximately:
 ```
 
 of the estimated genome.
+
+## HiFi genome assembly
+
+A haplotype-resolved genome assembly was generated with Hifiasm using the PacBio HiFi reads together with the paired-end Dovetail Omni-C data.
+
+The assembly used:
+```text
+PacBio HiFi:
+SRR29647190.fastq.gz
+
+Combined Omni-C:
+Gambelia_combined_R1.fastq.gz
+Gambelia_combined_R2.fastq.gz
+```
+
+The analysis was run as a Slurm batch job using [`scripts/hifiasm_assembly.sh`](scripts/hifiasm_assembly.sh):
+```bash
+sbatch scripts/hifiasm_assembly.sh
+```
+
+Hifiasm was run with 64 threads and incorporated the Omni-C paired-end reads using the --h1 and --h2 options:
+```bash
+hifiasm \
+    -o "${WORKDIR}/${PREFIX}.asm" \
+    -t "$THREADS" \
+    --h1 "$OMNIC1" \
+    --h2 "$OMNIC2" \
+    "$HIFI"
+```
+
+Large intermediate files were generated using node-local /lscratch storage. Final Hifiasm outputs were copied to the project assembly directory after successful completion.
+
+Hifiasm generated haplotype-resolved assembly graphs for haplotypes 1 and 2.
+
+The primary contig GFA files were converted to FASTA using gfatools and sorted from longest to shortest using SeqKit:
+```bash
+gfatools gfa2fa "$HAP1_GFA" | \
+    seqkit sort -l -r \
+    > "${WORKDIR}/${PREFIX}.asm.hic.hap1.p_ctg.fa"
+
+gfatools gfa2fa "$HAP2_GFA" | \
+    seqkit sort -l -r \
+    > "${WORKDIR}/${PREFIX}.asm.hic.hap2.p_ctg.fa"
+```
+
+The resulting haplotype FASTA assemblies are:
+```text
+Gambelia_wislizenii_11-02-2026.asm.hic.hap1.p_ctg.fa
+Gambelia_wislizenii_11-02-2026.asm.hic.hap2.p_ctg.fa
+```
+
+Assembly outputs are stored on Biowulf at:
+```text
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/assembly/
+```
+
+## Assembly characterization
+
+Initial assembly statistics were calculated separately for the two haplotype assemblies using:
+
+- `samtools faidx`
+- `seqkit stats`
+- `assembly-stats`
+- BBMap `stats.sh`
+- `seqtk telo`
+
+The commands are documented in [`scripts/assembly_stats.sh`](scripts/assembly_stats.sh).
+
+Because these analyses run quickly, the script was run interactively:
+
+```bash
+bash scripts/assembly_stats.sh
+```
+
+Results are stored at:
+
+```text
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/assembly/assembly_stats/
+```
+
+### Assembly summary
+
+| Metric | Haplotype 1 | Haplotype 2 |
+|---|---:|---:|
+| Assembly size | 2,467,500,441 bp (2.468 Gb) | 2,466,133,601 bp (2.466 Gb) |
+| Number of contigs | 127 | 76 |
+| Average contig length | 19,429,137 bp (19.43 Mb) | 32,449,126 bp (32.45 Mb) |
+| Longest contig | 337,474,785 bp (337.47 Mb) | 378,702,674 bp (378.70 Mb) |
+| N50 | 166,473,497 bp (166.47 Mb) | 266,067,244 bp (266.07 Mb) |
+| L50 | 5 contigs | 4 contigs |
+| N90 | 28,425,706 bp (28.43 Mb) | 29,256,753 bp (29.26 Mb) |
+| L90 | 23 contigs | 16 contigs |
+| GC content | 42.39% | 42.36% |
+| Gaps / N bases | 0 | 0 |
+| Contigs >50 kb | 90 | 61 |
+| Assembly in contigs >50 kb | 99.95% | 99.98% |
+
+The two haplotype assemblies are very similar in total size, at approximately 2.47 Gb each, and both are close to the approximately 2.44 Gb genome-size estimate obtained from GenomeScope.
+
+Haplotype 2 is more contiguous than haplotype 1 based on several assembly statistics. Haplotype 2 contains fewer contigs (76 versus 127), has a larger N50 (266.1 Mb versus 166.5 Mb), a larger maximum contig (378.7 Mb versus 337.5 Mb), and requires fewer contigs to reach 50% of the total assembly length (L50 = 4 versus 5).
+
+Both assemblies contain no gaps or ambiguous `N` bases.
+
+### FASTA indexing
+
+Each haplotype FASTA was indexed using `samtools faidx`:
+
+```bash
+samtools faidx "$HAP1"
+samtools faidx "$HAP2"
+```
+
+The resulting `.fai` index files are retained alongside their corresponding assembly FASTA files.
+
+### SeqKit
+
+Assembly statistics for both haplotypes were generated with:
+
+```bash
+seqkit stats -a "$HAP1" "$HAP2" \
+    > "${OUTDIR}/seqkit_assembly_stats.txt"
+```
+
+### assembly-stats
+
+Additional contiguity statistics were generated separately for each haplotype:
+
+```bash
+assembly-stats "$HAP1" \
+    > "${OUTDIR}/hap1_assembly_stats.txt"
+
+assembly-stats "$HAP2" \
+    > "${OUTDIR}/hap2_assembly_stats.txt"
+```
+
+### BBMap stats.sh
+
+BBMap `stats.sh` was used to independently summarize assembly size, GC content, contig counts, N50/L50, N90/L90, maximum contig length, and gap content:
+
+```bash
+stats.sh in="$HAP1" \
+    > "${OUTDIR}/hap1_bbmap_stats.txt"
+
+stats.sh in="$HAP2" \
+    > "${OUTDIR}/hap2_bbmap_stats.txt"
+```
+
+### Telomere screening
+
+Putative telomeric repeat sequences were identified in each haplotype assembly using `seqtk telo`:
+
+```bash
+seqtk telo "$HAP1" \
+    > "${OUTDIR}/hap1_telomeres.txt"
+
+seqtk telo "$HAP2" \
+    > "${OUTDIR}/hap2_telomeres.txt"
+```
+
+Telomeric sequence was detected on 29 contigs in haplotype 1 and 25 contigs in haplotype 2.
+
+| Assembly | Contigs with telomeric sequence | Contigs with telomeric sequence at both ends |
+|---|---:|---:|
+| Haplotype 1 | 29 | 4 |
+| Haplotype 2 | 25 | 3 |
+
+Four haplotype 1 contigs and three haplotype 2 contigs contained putative telomeric repeat sequence at both ends. These represent candidate telomere-to-telomere contigs, although additional assembly validation is required before interpreting them as complete chromosomes.
+
+#### Haplotype 1 candidate double-ended contigs
+
+```text
+h1tg000016l
+h1tg000018l
+h1tg000024l
+h1tg000030l
+```
+
+#### Haplotype 2 candidate double-ended contigs
+
+```text
+h2tg000001l
+h2tg000017l
+h2tg000018l
+```
