@@ -1,6 +1,8 @@
+assembly
+fastqc_results
+jellyfish_results
+multiqc_results
 raw_reads
 sbatch_files
-fastqc_results/*.zip
-multiqc_results/multiqc_data
-old
-assembly
+scaffolding
+seqkit_results
