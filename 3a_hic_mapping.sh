@@ -5,8 +5,8 @@
 #SBATCH --mem=128g
 #SBATCH --time=72:00:00
 #SBATCH --gres=lscratch:800
-#SBATCH --output=sbatch_files/gambelia_hic_map_%A_%a.out
-#SBATCH --error=sbatch_files/gambelia_hic_map_%A_%a.err
+#SBATCH --output=scripts/sbatch_files/gambelia_hic_map_%A_%a.out
+#SBATCH --error=scripts/sbatch_files/gambelia_hic_map_%A_%a.err
 #SBATCH --mail-type=FAIL,END
 
 # This script maps combined Omni-C reads independently to each haplotype assembly using bwa-mem3, removes duplicate alignments, filters unmapped, secondary, and supplementary records, 
@@ -20,12 +20,12 @@ conda activate hifi_env
 
 # Define variables
 PROJECT="/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii"
-ASSEMBLY="${PROJECT}/assembly"
-OUTBASE="${PROJECT}/scaffolding/hic_mapping"
+ASSEMBLY="${PROJECT}/analyses/assembly"
+OUTBASE="${PROJECT}/analyses/scaffolding/hic_mapping"
 PREFIX="Gambelia_wislizenii_11-02-2026"
 
-OMNIC1="${PROJECT}/raw_reads/Gambelia_combined_R1.fastq.gz"
-OMNIC2="${PROJECT}/raw_reads/Gambelia_combined_R2.fastq.gz"
+OMNIC1="${PROJECT}/data/raw_reads/Gambelia_combined_R1.fastq.gz"
+OMNIC2="${PROJECT}/data/raw_reads/Gambelia_combined_R2.fastq.gz"
 
 THREADS="$SLURM_CPUS_PER_TASK"
 

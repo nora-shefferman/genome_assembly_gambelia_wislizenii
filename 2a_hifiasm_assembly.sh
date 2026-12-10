@@ -4,8 +4,8 @@
 #SBATCH --mem=400g
 #SBATCH --time=48:00:00
 #SBATCH --gres=lscratch:900
-#SBATCH --output=sbatch_files/gambelia_hifiasm_%j.out
-#SBATCH --error=sbatch_files/gambelia_hifiasm_%j.err
+#SBATCH --output=scripts/sbatch_files/gambelia_hifiasm_%j.out
+#SBATCH --error=scripts/sbatch_files/gambelia_hifiasm_%j.err
 #SBATCH --mail-type=ALL
 
 set -euo pipefail
@@ -16,12 +16,12 @@ conda activate hifi_env
 
 # Define variables
 PROJECT="/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii"
-OUTDIR="${PROJECT}/assembly"
+OUTDIR="${PROJECT}/analyses/assembly"
 WORKDIR="/lscratch/${SLURM_JOB_ID}"     # Use lscratch for large jobs
 PREFIX="Gambelia_wislizenii_11-02-2026"
-HIFI="${PROJECT}/raw_reads/SRR29647190.fastq.gz"
-OMNIC1="${PROJECT}/raw_reads/Gambelia_combined_R1.fastq.gz"
-OMNIC2="${PROJECT}/raw_reads/Gambelia_combined_R2.fastq.gz"
+HIFI="${PROJECT}/data/raw_reads/SRR29647190.fastq.gz"
+OMNIC1="${PROJECT}/data/raw_reads/Gambelia_combined_R1.fastq.gz"
+OMNIC2="${PROJECT}/data/raw_reads/Gambelia_combined_R2.fastq.gz"
 THREADS="$SLURM_CPUS_PER_TASK"
 
 # Create output and scratch directories

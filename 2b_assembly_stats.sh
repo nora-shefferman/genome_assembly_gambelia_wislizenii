@@ -1,4 +1,5 @@
 #!/bin/bash
+
 # This script will run samtools faidx, seqkit stats, assembly-stats, stats.sh, and seqtk telo to characterize the state of the Gambelia wislizenii.
 
 set -euo pipefail
@@ -9,7 +10,7 @@ conda activate hifi_env
 
 # Define variables
 PROJECT="/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii"
-ASSEMBLY="${PROJECT}/assembly"
+ASSEMBLY="${PROJECT}/analyses/assembly"
 OUTDIR="${ASSEMBLY}/assembly_stats"
 PREFIX="Gambelia_wislizenii_11-02-2026"
 HAP1="${ASSEMBLY}/${PREFIX}.asm.hic.hap1.p_ctg.fa"

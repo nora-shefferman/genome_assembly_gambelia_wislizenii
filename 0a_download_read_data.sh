@@ -4,8 +4,8 @@
 #SBATCH --mem=32g
 #SBATCH --gres=lscratch:2000
 #SBATCH --time=12:00:00
-#SBATCH --output=sbatch_files/gambelia_download_reads_%j.out
-#SBATCH --error=sbatch_files/gambelia_download_reads_%j.err
+#SBATCH --output=scripts/sbatch_files/gambelia_download_reads_%j.out
+#SBATCH --error=scripts/sbatch_files/gambelia_download_reads_%j.err
 #SBATCH --mail-type=ALL
 
 set -euo pipefail
@@ -16,7 +16,7 @@ module load pigz
 
 # Define variables
 PROJECT="/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii"
-OUTDIR="${PROJECT}/raw_reads"
+OUTDIR="${PROJECT}/data/raw_reads"
 TMPDIR="/lscratch/$SLURM_JOB_ID"
 
 mkdir -p "$OUTDIR"

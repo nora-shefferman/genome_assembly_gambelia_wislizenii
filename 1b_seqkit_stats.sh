@@ -1,17 +1,17 @@
 #!/bin/bash
-#SBATCH --job-name=gambelia_seqkit
+#SBATCH --job-name=gambelia_seqkit 
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=8g
 #SBATCH --time=04:00:00
-#SBATCH --output=sbatch_files/gambelia_seqkit_%j.out
-#SBATCH --error=sbatch_files/gambelia_seqkit_%j.err
+#SBATCH --output=scripts/sbatch_files/gambelia_seqkit_%j.out
+#SBATCH --error=scripts/sbatch_files/gambelia_seqkit_%j.err
 #SBATCH --mail-type=ALL
 
 set -euo pipefail
 
 # Define variables
 PROJECT="/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii"
-OUTDIR="${PROJECT}/seqkit_results"
+OUTDIR="${PROJECT}/data/quality_control/seqkit_results"
 
 # Activate hifi_env environment
 source /data/sheffermannm/conda/etc/profile.d/conda.sh

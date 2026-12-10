@@ -4,8 +4,8 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16g
 #SBATCH --time=12:00:00
-#SBATCH --output=sbatch_files/gambelia_pretext_%A_%a.out
-#SBATCH --error=sbatch_files/gambelia_pretext_%A_%a.err
+#SBATCH --output=scripts/sbatch_files/gambelia_pretext_%A_%a.out
+#SBATCH --error=scripts/sbatch_files/gambelia_pretext_%A_%a.err
 #SBATCH --mail-type=FAIL,END
 
 # Convert each haplotype's mapped Omni-C BAM into a Pretext contact map.
@@ -19,7 +19,7 @@ conda activate hifi_env
 
 # Define variables
 PROJECT="/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii"
-OUTDIR="${PROJECT}/scaffolding/pretext"
+OUTDIR="${PROJECT}/analyses/scaffolding/pretext"
 
 # Select haplotype
 case "$SLURM_ARRAY_TASK_ID" in
@@ -32,7 +32,7 @@ case "$SLURM_ARRAY_TASK_ID" in
         ;;
 esac
 
-BAM="${PROJECT}/scaffolding/hic_mapping/${HAPNAME}/${HAPNAME}.bwa-mem3.hic.bam"
+BAM="${PROJECT}/analyses/scaffolding/hic_mapping/${HAPNAME}/${HAPNAME}.bwa-mem3.hic.bam"
 MAP="${OUTDIR}/${HAPNAME}.pretext"
 
 # Go to project directory and create output directory

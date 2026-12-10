@@ -1,11 +1,11 @@
 #!/bin/bash
-#SBATCH --job-name=gambelia_jellyfish
+#SBATCH --job-name=gambelia_jellyfish 
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=96g
 #SBATCH --time=48:00:00
 #SBATCH --gres=lscratch:200
-#SBATCH --output=sbatch_files/gambelia_jellyfish_%j.out
-#SBATCH --error=sbatch_files/gambelia_jellyfish_%j.err
+#SBATCH --output=scripts/sbatch_files/gambelia_jellyfish_%j.out
+#SBATCH --error=scripts/sbatch_files/gambelia_jellyfish_%j.err
 #SBATCH --mail-type=ALL
 
 set -euo pipefail
@@ -15,8 +15,8 @@ module load jellyfish/2.3.1
 
 # Define variables
 PROJECT="/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii"
-OUTDIR="${PROJECT}/jellyfish_results"
-READS="${PROJECT}/raw_reads/SRR29647190.fastq.gz"
+OUTDIR="${PROJECT}/data/quality_control/jellyfish_results"
+READS="${PROJECT}/data/raw_reads/SRR29647190.fastq.gz"
 THREADS="$SLURM_CPUS_PER_TASK"
 KMER=21
 WORKDIR="/lscratch/${SLURM_JOB_ID}"     # Need to use lscratch because Jellyfish database is very large

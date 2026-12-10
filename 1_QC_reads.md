@@ -19,13 +19,13 @@ The four `SRR29647188` and `SRR29647189` files contain paired-end Dovetail Omni-
 Read quality was evaluated using [`1a_fastqc.sh`](1a_fastqc.sh):
 
 ```bash 
-sbatch 1a_fastqc.sh
+sbatch scripts/1a_fastqc.sh
 ```
 
 FastQC results are stored on Biowulf at:
 
 ```text 
-/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/fastqc_results/
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/data/quality_control/fastqc_results/
 ```
 
 FastQC evaluated per-base and per-sequence quality, base composition, GC distribution, N content, sequence lengths, duplication, overrepresented sequences, and adapter content.
@@ -35,13 +35,13 @@ FastQC evaluated per-base and per-sequence quality, base composition, GC distrib
 FastQC results from all five FASTQ files were summarized using MultiQC:
 
 ```bash 
-multiqc fastqc_results/ -o multiqc_results/
+multiqc data/quality_control/fastqc_results/ -o data/quality_control/multiqc_results/
 ```
 
 The resulting MultiQC report is stored on Biowulf at:
 
 ```text 
-/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/multiqc_results/
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/data/quality_control/multiqc_results/
 ```
 
 The four Omni-C FASTQ files showed generally high sequence quality and passed most FastQC checks.
@@ -57,7 +57,7 @@ Additional read statistics were calculated using SeqKit.
 The analysis was run on Biowulf using [`1b_seqkit_stats.sh`](1b_seqkit_stats.sh):
 
 ```bash 
-sbatch 1b_seqkit_stats.sh
+sbatch scripts/1b_seqkit_stats.sh
 ```
 
 Statistics were calculated for all five original FASTQ files using `seqkit stats`.
@@ -65,7 +65,7 @@ Statistics were calculated for all five original FASTQ files using `seqkit stats
 Results are stored at:
 
 ```text 
-/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/seqkit_results/seqkit_stats.txt
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/data/quality_control/seqkit_results/seqkit_stats.txt
 ```
 
 ### SeqKit summary
@@ -97,7 +97,7 @@ module load jellyfish/2.3.1
 The analysis was run using [`1c_jellyfish.sh`](1c_jellyfish.sh):
 
 ```bash
-sbatch 1c_jellyfish.sh
+sbatch scripts/1c_jellyfish.sh
 ```
 
 Canonical 21-mers were counted from the PacBio HiFi reads. Canonical counting treats a k-mer and its reverse complement as the same k-mer.
@@ -107,7 +107,7 @@ The resulting Jellyfish database was converted to a k-mer frequency histogram us
 Jellyfish outputs are stored on Biowulf at:
 
 ```text 
-/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/jellyfish_results/
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/data/quality_control/jellyfish_results/
 ```
 
 ### GenomeScope

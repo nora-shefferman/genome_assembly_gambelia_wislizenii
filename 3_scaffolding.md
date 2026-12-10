@@ -10,12 +10,12 @@ The same reads were mapped separately to Hap1 and Hap2 rather than to a combined
 
 ```text
 Haplotype assemblies:
-assembly/Gambelia_wislizenii_11-02-2026.asm.hic.hap1.p_ctg.fa
-assembly/Gambelia_wislizenii_11-02-2026.asm.hic.hap2.p_ctg.fa
+analyses/assembly/Gambelia_wislizenii_11-02-2026.asm.hic.hap1.p_ctg.fa
+analyses/assembly/Gambelia_wislizenii_11-02-2026.asm.hic.hap2.p_ctg.fa
 
 Combined Omni-C:
-raw_reads/Gambelia_combined_R1.fastq.gz
-raw_reads/Gambelia_combined_R2.fastq.gz
+data/raw_reads/Gambelia_combined_R1.fastq.gz
+data/raw_reads/Gambelia_combined_R2.fastq.gz
 ```
 
 ### Submission
@@ -23,7 +23,13 @@ raw_reads/Gambelia_combined_R2.fastq.gz
 The analysis was run using [`3a_hic_mapping.sh`](3a_hic_mapping.sh):
 
 ```bash
-sbatch 3a_hic_mapping.sh
+sbatch scripts/3a_hic_mapping.sh
+```
+
+Mapping outputs are stored on Biowulf at:
+
+```text
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/analyses/scaffolding/hic_mapping/
 ```
 
 A Slurm array was used to map each haplotype independently:
@@ -50,7 +56,7 @@ Large intermediate files were stored in node-local `/lscratch`. Final BAMs and m
 ### Outputs
 
 ```text
-scaffolding/hic_mapping/
+analyses/scaffolding/hic_mapping/
 ├── hap1/
 │   ├── index/
 │   ├── hap1.bwa-mem3.hic.bam
@@ -67,11 +73,6 @@ scaffolding/hic_mapping/
     └── hap2.bam_header.sam
 ```
 
-Mapping outputs are stored on Biowulf at:
-
-```text
-/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/scaffolding/hic_mapping/
-```
 ---
 
 ## Pretext contact-map generation
@@ -81,8 +82,8 @@ Processed Omni-C alignments were converted to Pretext contact maps for each hapl
 ### Inputs
 
 ```text
-scaffolding/hic_mapping/hap1/hap1.bwa-mem3.hic.bam
-scaffolding/hic_mapping/hap2/hap2.bwa-mem3.hic.bam
+analyses/scaffolding/hic_mapping/hap1/hap1.bwa-mem3.hic.bam
+analyses/scaffolding/hic_mapping/hap2/hap2.bwa-mem3.hic.bam
 ```
 
 ### Submission
@@ -90,7 +91,7 @@ scaffolding/hic_mapping/hap2/hap2.bwa-mem3.hic.bam
 The analysis was run using [`3b_pretext_map.sh`](3b_pretext_map.sh):
 
 ```bash
-sbatch 3b_pretext_map.sh
+sbatch scripts/3b_pretext_map.sh
 ```
 
 A Slurm array was used to generate one contact map per haplotype. Each task requested 4 CPUs and 16 GB memory.
@@ -99,7 +100,7 @@ A Slurm array was used to generate one contact map per haplotype. Each task requ
 
 BAM alignments were converted to SAM with the header retained and piped into PretextMap.
 
-Contact maps were generated with a minimum mapping quality of 10 and a single MAPQ 10 layer using `--mapq 10 --mapqLayers 10`.
+Contact maps were generated with a minimum mapping quality of 0 using `--mapq 0`.
 
 Contigs were displayed from longest to shortest.
 
@@ -108,6 +109,6 @@ Mapping-quality filtering was applied during contact-map generation and did not 
 Contact maps are stored on Biowulf at:
 
 ```text
-/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/scaffolding/pretext/
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/analyses/scaffolding/pretext/
 ```
 ---

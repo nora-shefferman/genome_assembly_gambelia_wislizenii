@@ -1,8 +1,1 @@
-assembly
-fastqc_results
-jellyfish_results
-multiqc_results
-raw_reads
 sbatch_files
-scaffolding
-seqkit_results

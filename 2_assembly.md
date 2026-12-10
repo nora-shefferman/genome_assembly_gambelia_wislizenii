@@ -1,4 +1,4 @@
-# 2. HiFi genome assembly and characterization
+# 2. HiFi genome assembly and characterization 
 
 ## HiFi genome assembly
 A haplotype-resolved genome assembly was generated with Hifiasm using the PacBio HiFi reads together with the paired-end Dovetail Omni-C data.
@@ -7,11 +7,11 @@ A haplotype-resolved genome assembly was generated with Hifiasm using the PacBio
 
 ```text
 PacBio HiFi:
-raw_reads/SRR29647190.fastq.gz
+data/raw_reads/SRR29647190.fastq.gz
 
 Combined Omni-C:
-raw_reads/Gambelia_combined_R1.fastq.gz
-raw_reads/Gambelia_combined_R2.fastq.gz
+data/raw_reads/Gambelia_combined_R1.fastq.gz
+data/raw_reads/Gambelia_combined_R2.fastq.gz
 ```
 
 ### Submission
@@ -19,7 +19,7 @@ raw_reads/Gambelia_combined_R2.fastq.gz
 The analysis was run using [`2a_hifiasm_assembly.sh`](2a_hifiasm_assembly.sh):
 
 ```bash
-sbatch 2a_hifiasm_assembly.sh
+sbatch scripts/2a_hifiasm_assembly.sh
 ```
 
 Hifiasm used 64 threads and incorporated the Omni-C paired-end reads using the --h1 and --h2 options.
@@ -48,7 +48,7 @@ Gambelia_wislizenii_11-02-2026.asm.hic.hap2.p_ctg.fa
 
 Assembly outputs are stored on Biowulf at:
 ```text
-/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/assembly/
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/analyses/assembly/
 ```
 
 These are the pre-scaffolding contig assemblies used for subsequent Omni-C mapping.
@@ -62,13 +62,13 @@ The commands are documented in [`2b_assembly_stats.sh`](2b_assembly_stats.sh).
 The script was run interactively:
 
 ```bash
-bash 2b_assembly_stats.sh
+bash scripts/2b_assembly_stats.sh
 ```
 
 Results are stored at:
 
 ```text
-/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/assembly/assembly_stats/
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/analyses/assembly/assembly_stats/
 ```
 
 ### Assembly summary

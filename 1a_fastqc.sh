@@ -1,17 +1,17 @@
 #!/bin/bash
-#SBATCH --job-name=gambelia_fastqc
+#SBATCH --job-name=gambelia_fastqc 
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=48g
 #SBATCH --time=12:00:00
-#SBATCH --output=sbatch_files/gambelia_fastqc_%j.out
-#SBATCH --error=sbatch_files/gambelia_fastqc_%j.err
+#SBATCH --output=scripts/sbatch_files/gambelia_fastqc_%j.out
+#SBATCH --error=scripts/sbatch_files/gambelia_fastqc_%j.err
 #SBATCH --mail-type=ALL
 
 set -euo pipefail
 
 # Define variables
 PROJECT="/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii"
-OUTDIR="${PROJECT}/fastqc_results"
+OUTDIR="${PROJECT}/data/quality_control/fastqc_results"
 
 # Activate hifi_env environment
 source /data/sheffermannm/conda/etc/profile.d/conda.sh

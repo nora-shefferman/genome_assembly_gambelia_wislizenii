@@ -8,13 +8,13 @@ The download was performed on Biowulf using [`0a_download_read_data.sh`](0a_down
 The script was submitted as a Slurm batch job:
 
 ```bash
-sbatch 0a_download_read_data.sh
+sbatch scripts/0a_download_read_data.sh
 ```
 
 Raw reads are stored on Biowulf at:
 
 ```text 
-/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/raw_reads/
+/data/Wilson_Lab/projects/Group_Genome_Assembly/Gambelia_wislizenii/data/raw_reads/
 ```
 
 ### Downloaded FASTQ files
@@ -48,7 +48,7 @@ After downloading the sequencing data, the FASTQ files were checked to confirm t
 Read counts were calculated from the number of lines in each FASTQ file:
 
 ```bash 
-for f in raw_reads/*.fastq.gz; do
+for f in data/raw_reads/*.fastq.gz; do
     echo -n "$(basename "$f"): "
     echo $(( $(zcat "$f" | wc -l) / 4 ))
 done
@@ -81,18 +81,18 @@ Commands were run from the project root.
 
 ```bash 
 cat \
-    raw_reads/SRR29647188_R1.fastq.gz \
-    raw_reads/SRR29647189_R1.fastq.gz \
-    > raw_reads/Gambelia_combined_R1.fastq.gz
+    data/raw_reads/SRR29647188_R1.fastq.gz \
+    data/raw_reads/SRR29647189_R1.fastq.gz \
+    > data/raw_reads/Gambelia_combined_R1.fastq.gz
 ```
 
 ### Combine R2 files
 
 ```bash
 cat \
-    raw_reads/SRR29647188_R2.fastq.gz \
-    raw_reads/SRR29647189_R2.fastq.gz \
-    > raw_reads/Gambelia_combined_R2.fastq.gz
+    data/raw_reads/SRR29647188_R2.fastq.gz \
+    data/raw_reads/SRR29647189_R2.fastq.gz \
+    > data/raw_reads/Gambelia_combined_R2.fastq.gz
 ```
 
 The resulting files are:
