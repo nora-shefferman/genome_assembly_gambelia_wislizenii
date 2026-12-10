@@ -61,7 +61,7 @@ echo "Output map: $MAP"
 
 # Generate contact map
 # -h retains the SAM header containing contig names and lengths.
-# --mapq 10 excludes contacts below the selected mapping-quality threshold.
+# Need to specify --mapq 0, if not it will default to --mapq 10.
 # Use standard resolution for the initial inspection.
 echo
 echo "Generating Pretext contact map: $(date)"
@@ -71,8 +71,7 @@ samtools view -h "$BAM" \
         -o "$MAP" \
         --sortby length \
         --sortorder descend \
-        --mapq 0 \
-        --mapqLayers 0,10
+        --mapq 0
 
 # Check results
 if [[ ! -s "$MAP" ]]; then
